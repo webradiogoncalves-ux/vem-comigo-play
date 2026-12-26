@@ -2,175 +2,94 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1020">
 <title>Vem Comigo PLAY</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --bg:#0b1020;
-  --panel:#121a30;
-  --panel2:#19243d;
-  --cyan:#20c7d9;
-  --white:#fff;
-  --muted:#9baac0;
-}
+:root{--bg:#0b1020;--panel:#121a30;--panel2:#1b2943;--cyan:#20c7d9;--white:#fff;--muted:#9baac0}
 *{box-sizing:border-box;margin:0;padding:0}
-body{
-  background:var(--bg);color:var(--white);
-  font-family:Arial,Helvetica,sans-serif;
-  padding-bottom:110px;
-}
+body{background:var(--bg);color:var(--white);font-family:Arial,sans-serif;padding-bottom:105px}
 button,input{font:inherit}
 button{cursor:pointer}
-.layout{display:flex;min-height:100vh}
-.sidebar{
-  width:245px;position:fixed;inset:0 auto 0 0;
-  background:#0e1528;border-right:1px solid #202c43;
-  padding:28px 20px;z-index:5;
-}
-.logo{font-size:23px;font-weight:800;margin-bottom:42px}
+.sidebar{width:235px;position:fixed;inset:0 auto 0 0;background:#0e1528;border-right:1px solid #202c43;padding:28px 18px;z-index:5}
+.logo{font-size:23px;font-weight:800;margin-bottom:38px}
 .logo span{color:var(--cyan)}
-.nav-label{font-size:11px;color:#71829d;letter-spacing:2px;margin:25px 10px 12px}
-.nav a{
-  display:flex;align-items:center;gap:13px;
-  padding:13px 12px;margin:5px 0;border-radius:10px;
-  color:var(--muted);text-decoration:none;font-size:14px;
-}
+.nav-label{font-size:10px;color:#71829d;letter-spacing:2px;margin:24px 10px 10px}
+.nav a{display:flex;gap:13px;padding:13px 12px;margin:5px 0;border-radius:10px;color:var(--muted);text-decoration:none;font-size:14px}
 .nav a:hover,.nav a.active{background:#1b2b43;color:var(--cyan)}
-.nav-icon{font-size:18px;width:22px}
-.sidebar-bottom{
-  position:absolute;bottom:25px;left:20px;right:20px;
-  color:#71829d;font-size:12px;line-height:1.7
-}
-main{margin-left:245px;width:calc(100% - 245px);padding:25px 4% 40px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:30px}
-.search{
-  background:#172139;border:1px solid #273650;border-radius:30px;
-  padding:13px 18px;display:flex;gap:10px;align-items:center;
-  width:min(460px,65%);
-}
+.nav-icon{width:22px;font-size:18px}
+.sidebar-bottom{position:absolute;bottom:25px;color:#71829d;font-size:12px;line-height:1.7}
+main{margin-left:235px;padding:25px 4%;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+.search{background:#172139;border:1px solid #273650;border-radius:30px;padding:13px 18px;width:min(470px,75%);display:flex;gap:10px}
 .search input{background:none;border:0;outline:none;color:white;width:100%}
 .search input::placeholder{color:#8190a7}
-.profile{
-  border:1px solid #2b3a54;border-radius:30px;
-  padding:10px 15px;color:var(--muted);font-size:13px
-}
-.hero{
-  min-height:330px;border-radius:22px;padding:45px;
-  display:flex;align-items:center;overflow:hidden;
-  background:
-  radial-gradient(circle at 80% 35%,#1e8b9d77,transparent 35%),
-  linear-gradient(115deg,#183b55,#15334d 55%,#10162c);
-  position:relative;
-}
+.status{font-size:12px;color:var(--muted)}
+.hero{min-height:315px;border-radius:22px;padding:42px;display:flex;align-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 80% 30%,#1e8b9d77,transparent 35%),linear-gradient(115deg,#183b55,#15334d 55%,#10162c)}
 .hero-content{max-width:570px;position:relative;z-index:1}
 .eyebrow{color:var(--cyan);font-size:11px;letter-spacing:3px;font-weight:bold}
-.hero h1{font-size:clamp(35px,5vw,59px);line-height:1.05;margin:18px 0}
-.hero p{color:#c0d0df;line-height:1.7;max-width:470px}
-.hero-actions{display:flex;gap:12px;margin-top:25px;flex-wrap:wrap}
-.primary,.secondary{
-  border:0;border-radius:25px;padding:13px 22px;font-weight:bold
-}
+.hero h1{font-size:clamp(36px,5vw,58px);line-height:1.05;margin:18px 0}
+.hero p{color:#c0d0df;line-height:1.7}
+.hero-art{position:absolute;right:9%;font-size:150px;opacity:.75}
+.primary,.secondary{border:0;border-radius:25px;padding:13px 21px;font-weight:bold;margin:22px 8px 0 0}
 .primary{background:var(--cyan);color:#071421}
 .secondary{background:#ffffff18;color:white;border:1px solid #ffffff30}
-.hero-art{
-  position:absolute;right:8%;font-size:150px;opacity:.8;
-  filter:drop-shadow(0 15px 30px #0008)
-}
-.section{margin-top:38px}
+.section{margin-top:38px;scroll-margin-top:25px}
 .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .section-head h2{font-size:21px}
-.section-head a{font-size:12px;color:var(--cyan);text-decoration:none}
-.cards{
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:17px
-}
+.section-head span{font-size:12px;color:var(--cyan)}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:17px}
 .card{min-width:0;cursor:pointer}
-.cover{
-  width:100%;aspect-ratio:1;border-radius:15px;
-  display:flex;align-items:center;justify-content:center;
-  font-size:54px;position:relative;overflow:hidden;
-  background:linear-gradient(145deg,#1e6b7c,#17213b);
-  transition:.2s;
-}
-.card:hover .cover{transform:translateY(-4px)}
-.cover.c2{background:linear-gradient(145deg,#674b85,#202342)}
-.cover.c3{background:linear-gradient(145deg,#936342,#29213b)}
-.cover.c4{background:linear-gradient(145deg,#246c61,#142a40)}
-.cover.c5{background:linear-gradient(145deg,#315b91,#1c2444)}
-.card h3{font-size:14px;margin-top:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cover{width:100%;aspect-ratio:1;border-radius:15px;display:grid;place-items:center;font-size:48px;background:linear-gradient(145deg,#1e6b7c,#17213b);overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover}
+.card h3{font-size:14px;margin-top:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card p{font-size:12px;color:var(--muted);margin-top:6px}
-.genre-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.genre{
-  border-radius:13px;padding:22px 18px;font-weight:bold;
-  min-height:90px;display:flex;align-items:end;
-  background:linear-gradient(120deg,#176778,#1b2945)
-}
+.genre-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.genre{border-radius:13px;padding:22px 18px;min-height:85px;display:flex;align-items:end;font-weight:bold;background:linear-gradient(120deg,#176778,#1b2945)}
 .genre:nth-child(2){background:linear-gradient(120deg,#624b83,#202342)}
 .genre:nth-child(3){background:linear-gradient(120deg,#92613c,#29213b)}
 .genre:nth-child(4){background:linear-gradient(120deg,#276b59,#142a40)}
 .genre:nth-child(5){background:linear-gradient(120deg,#315b91,#1c2444)}
 .genre:nth-child(6){background:linear-gradient(120deg,#873f69,#29213b)}
-.studio{
-  padding:28px;border:1px solid #24465a;border-radius:18px;
-  background:linear-gradient(110deg,#142c43,#121b31);
-  display:flex;justify-content:space-between;align-items:center;gap:20px
-}
-.studio h2{font-size:23px;margin:10px 0}
-.studio p{font-size:13px;color:var(--muted);line-height:1.6;max-width:550px}
+.message{color:var(--muted);font-size:13px;line-height:1.7;background:#121a30;padding:20px;border-radius:13px}
+.studio{padding:28px;border:1px solid #24465a;border-radius:18px;background:linear-gradient(110deg,#142c43,#121b31);display:flex;justify-content:space-between;align-items:center;gap:20px}
+.studio h2{font-size:24px;margin:10px 0}
+.studio p{font-size:13px;color:var(--muted);line-height:1.7;max-width:550px}
 .studio-icon{font-size:65px}
-.empty-message{color:var(--muted);font-size:13px;margin-top:15px}
-.player{
-  position:fixed;bottom:0;left:245px;right:0;height:88px;
-  background:#111a2d;border-top:1px solid #293750;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:12px 28px;z-index:10;gap:15px
-}
+.player{position:fixed;bottom:0;left:235px;right:0;height:88px;background:#111a2d;border-top:1px solid #293750;display:flex;align-items:center;justify-content:space-between;padding:12px 25px;z-index:10;gap:15px}
 .now{display:flex;align-items:center;gap:12px;min-width:180px}
-.mini-cover{
-  width:48px;height:48px;border-radius:9px;
-  background:linear-gradient(135deg,#176778,#202342);
-  display:grid;place-items:center;font-size:22px
-}
+.mini-cover{width:48px;height:48px;border-radius:9px;background:linear-gradient(135deg,#176778,#202342);display:grid;place-items:center;font-size:22px}
 .now strong{font-size:13px;display:block}
 .now small{color:var(--muted);font-size:11px}
-.controls{display:flex;align-items:center;gap:18px}
+.controls{display:flex;align-items:center;gap:17px}
 .controls button{border:0;background:none;color:white;font-size:19px}
 .controls .play{background:var(--cyan);color:#071421;width:42px;height:42px;border-radius:50%}
-.player-note{color:var(--muted);font-size:11px}
 footer{text-align:center;color:#71829d;font-size:12px;padding:35px 10px}
-.mobile-menu{display:none}
-@media(max-width:1050px){
- .cards{grid-template-columns:repeat(3,1fr)}
- .hero-art{right:3%;font-size:110px}
-}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(3,1fr)}.hero-art{font-size:110px}}
 @media(max-width:700px){
- .sidebar{width:100%;height:64px;inset:auto 0 0;padding:0 8px;
- display:flex;align-items:center;justify-content:space-around;
- border-right:0;border-top:1px solid #293750;background:#0e1528}
- .sidebar .logo,.nav-label,.sidebar-bottom{display:none}
- .nav{display:flex;width:100%;justify-content:space-around}
- .nav a{padding:8px 10px;margin:0;display:flex;flex-direction:column;gap:3px;font-size:10px}
- .nav-icon{font-size:19px;text-align:center}
- main{margin:0;width:100%;padding:20px 17px 35px}
- .topbar{margin-bottom:20px}
- .search{width:100%}
- .profile{display:none}
- .hero{padding:30px 23px;min-height:300px}
- .hero-art{font-size:85px;right:0;bottom:8px;opacity:.35}
- .hero-content{max-width:100%}
- .cards{grid-template-columns:repeat(2,1fr);gap:17px}
- .genre-grid{grid-template-columns:repeat(2,1fr)}
- .studio{padding:22px}
- .studio-icon{font-size:40px}
- .player{left:0;bottom:64px;height:76px;padding:10px 14px}
- .player-note{display:none}
- .controls{gap:12px}
- footer{padding-bottom:15px}
+.sidebar{width:100%;height:62px;inset:auto 0 0;padding:0 5px;display:flex;align-items:center;border:0;border-top:1px solid #293750}
+.sidebar .logo,.nav-label,.sidebar-bottom{display:none}
+.nav{display:flex;width:100%;justify-content:space-around}
+.nav a{padding:7px 8px;margin:0;display:flex;flex-direction:column;gap:2px;font-size:10px}
+.nav-icon{text-align:center}
+main{margin:0;padding:18px 15px 35px}
+.topbar{margin-bottom:20px}
+.search{width:100%}
+.status{display:none}
+.hero{padding:28px 22px;min-height:290px}
+.hero-art{font-size:85px;right:0;bottom:5px;opacity:.3}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.genre-grid{grid-template-columns:repeat(2,1fr)}
+.studio{padding:20px}
+.studio-icon{font-size:40px}
+.player{left:0;bottom:62px;height:76px;padding:9px 12px}
+.controls{gap:10px}
 }
 </style>
 </head>
 <body>
-<div class="layout">
+
 <aside class="sidebar">
   <div class="logo">Vem Comigo <span>PLAY</span></div>
   <nav class="nav">
@@ -191,7 +110,7 @@ footer{text-align:center;color:#71829d;font-size:12px;padding:35px 10px}
 <main id="inicio">
   <div class="topbar">
     <label class="search">⌕ <input id="searchInput" type="search" placeholder="Buscar músicas, artistas e álbuns..."></label>
-    <div class="profile">♪ Sua música, sua fé</div>
+    <div class="status" id="connectionStatus">Conectando ao catálogo...</div>
   </div>
 
   <section class="hero">
@@ -199,61 +118,40 @@ footer{text-align:center;color:#71829d;font-size:12px;padding:35px 10px}
       <div class="eyebrow">VEM COMIGO PLAY APRESENTA</div>
       <h1>Sua fé tem uma<br>trilha sonora.</h1>
       <p>Descubra novos artistas, louvores e sons que inspiram. Sua experiência musical começa aqui.</p>
-      <div class="hero-actions">
-        <button class="primary" onclick="document.getElementById('explorar').scrollIntoView({behavior:'smooth'})">Explorar músicas</button>
-        <button class="secondary" onclick="document.getElementById('artistas').scrollIntoView({behavior:'smooth'})">Conhecer artistas</button>
-      </div>
+      <button class="primary" onclick="document.getElementById('explorar').scrollIntoView({behavior:'smooth'})">Explorar músicas</button>
+      <button class="secondary" onclick="document.getElementById('artistas').scrollIntoView({behavior:'smooth'})">Conhecer artistas</button>
     </div>
     <div class="hero-art">♫</div>
   </section>
 
   <section class="section" id="destaques">
-    <div class="section-head"><h2>Em destaque</h2><a href="#explorar">Descobrir</a></div>
-    <div class="cards">
-      <article class="card"><div class="cover">🎹</div><h3>Louvores que inspiram</h3><p>Seleção especial</p></article>
-      <article class="card"><div class="cover c2">🎤</div><h3>Novos sons</h3><p>Descubra novidades</p></article>
-      <article class="card"><div class="cover c3">🎧</div><h3>Som e adoração</h3><p>Momentos de fé</p></article>
-      <article class="card"><div class="cover c4">🌎</div><h3>Gospel pelo mundo</h3><p>Ritmos internacionais</p></article>
-      <article class="card"><div class="cover c5">✨</div><h3>Vem Comigo Records</h3><p>Nossa gravadora</p></article>
-    </div>
+    <div class="section-head"><h2>Em destaque</h2><span>Vem Comigo Records</span></div>
+    <div class="cards" id="destaquesList"><div class="message">Carregando destaques...</div></div>
   </section>
 
   <section class="section" id="artistas">
-    <div class="section-head"><h2>Artistas</h2><a href="#artistas">Ver todos</a></div>
-    <div class="cards">
-      <article class="card"><div class="cover c2">🎙️</div><h3>Artistas Vem Comigo</h3><p>Conheça os artistas</p></article>
-      <article class="card"><div class="cover c3">🎼</div><h3>Novas vozes</h3><p>Em breve</p></article>
-      <article class="card"><div class="cover c4">🎵</div><h3>Gospel brasileiro</h3><p>Em breve</p></article>
-      <article class="card"><div class="cover c5">🌍</div><h3>Gospel internacional</h3><p>Em breve</p></article>
-      <article class="card"><div class="cover">⭐</div><h3>Novos talentos</h3><p>Em breve</p></article>
-    </div>
+    <div class="section-head"><h2>Artistas</h2><span>Nosso catálogo</span></div>
+    <div class="cards" id="artistasList"><div class="message">Carregando artistas...</div></div>
   </section>
 
   <section class="section" id="albuns">
-    <div class="section-head"><h2>Álbuns e lançamentos</h2><a href="#albuns">Ver catálogo</a></div>
-    <div class="empty-message">Os próximos lançamentos da Vem Comigo Records estarão aqui.</div>
+    <div class="section-head"><h2>Álbuns e lançamentos</h2><span>Novidades</span></div>
+    <div class="cards" id="albunsList"><div class="message">Carregando álbuns...</div></div>
   </section>
 
   <section class="section" id="explorar">
-    <div class="section-head"><h2>Explore por estilo</h2></div>
-    <div class="genre-grid">
-      <div class="genre">Adoração</div>
-      <div class="genre">Urban Gospel</div>
-      <div class="genre">Sertanejo Gospel</div>
-      <div class="genre">Bachata Gospel</div>
-      <div class="genre">Pop Gospel</div>
-      <div class="genre">Reggaeton Gospel</div>
-    </div>
+    <div class="section-head"><h2>Explore por estilo</h2><span>Gêneros musicais</span></div>
+    <div class="genre-grid" id="generosList"><div class="message">Carregando gêneros...</div></div>
   </section>
 
   <section class="section" id="playlists">
     <div class="section-head"><h2>Playlists</h2></div>
-    <div class="empty-message">Em breve: playlists para cada momento.</div>
+    <div class="message">Em breve: playlists para cada momento.</div>
   </section>
 
   <section class="section" id="biblioteca">
     <div class="section-head"><h2>Sua biblioteca</h2></div>
-    <div class="empty-message">Suas músicas favoritas e downloads ficarão organizados aqui.</div>
+    <div class="message">Suas músicas favoritas e downloads ficarão organizados aqui.</div>
   </section>
 
   <section class="section" id="playia">
@@ -262,15 +160,13 @@ footer{text-align:center;color:#71829d;font-size:12px;padding:35px 10px}
         <div class="eyebrow">ESTÚDIO DE CRIAÇÃO</div>
         <h2>PLAY IA</h2>
         <p>Seu estúdio privado para criar músicas, organizar letras, preparar capas e gerenciar os lançamentos da Vem Comigo Records.</p>
-        <br><button class="primary" onclick="alert('O acesso privado ao PLAY IA será configurado na próxima etapa.')">Conhecer o estúdio</button>
+        <button class="primary" onclick="alert('O acesso privado ao PLAY IA será configurado em uma próxima etapa.')">Conhecer o estúdio</button>
       </div>
       <div class="studio-icon">✦</div>
     </div>
   </section>
-
   <footer>Vem Comigo PLAY · Uma plataforma Vem Comigo Records</footer>
 </main>
-</div>
 
 <div class="player">
   <div class="now">
@@ -282,21 +178,121 @@ footer{text-align:center;color:#71829d;font-size:12px;padding:35px 10px}
     <button class="play" id="playButton" aria-label="Reproduzir">▶</button>
     <button aria-label="Próxima">▶|</button>
   </div>
-  <div class="player-note">Seu próximo louvor começa aqui</div>
+  <small style="color:#9baac0">Sua música, sua fé</small>
 </div>
 
 <script>
-const searchInput = document.getElementById('searchInput');
-searchInput.addEventListener('input', () => {
-  const term = searchInput.value.toLocaleLowerCase('pt-BR');
-  document.querySelectorAll('.card,.genre').forEach(item => {
-    item.style.display = item.textContent.toLocaleLowerCase('pt-BR').includes(term) ? '' : 'none';
+const SUPABASE_URL = "https://xtkmzssalfoqgejqlbyu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_RaVopIYAIGhgoC16qL7eSg_6GNuyZxQ";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function texto(item, chaves, padrao) {
+  for (const chave of chaves) {
+    if (item[chave] !== undefined && item[chave] !== null && item[chave] !== "") {
+      return String(item[chave]);
+    }
+  }
+  return padrao;
+}
+
+function imagem(item) {
+  return texto(item, ["imagem_url","capa_url","foto_url","avatar_url","imagem","capa","foto"], "");
+}
+
+function criarCard(item, tipo, indice) {
+  const nome = texto(item, ["nome","titulo","name","title"], "Sem título");
+  const descricao = texto(item, ["descricao","descrição","subtitulo","artista"], tipo);
+  const foto = imagem(item);
+  const card = document.createElement("article");
+  card.className = "card";
+  const cover = document.createElement("div");
+  cover.className = "cover";
+  if (foto && /^https?:\/\//i.test(foto)) {
+    const img = document.createElement("img");
+    img.src = foto;
+    img.alt = nome;
+    img.loading = "lazy";
+    cover.appendChild(img);
+  } else {
+    cover.textContent = ["🎵","🎤","🎧","🎹","✨"][indice % 5];
+  }
+  const titulo = document.createElement("h3");
+  titulo.textContent = nome;
+  const detalhe = document.createElement("p");
+  detalhe.textContent = descricao;
+  card.append(cover,titulo,detalhe);
+  return card;
+}
+
+async function carregarTabela(tabela, elemento, tipo) {
+  const destino = document.getElementById(elemento);
+  try {
+    const {data,error} = await db.from(tabela).select("*").limit(20);
+    if (error) throw error;
+    destino.replaceChildren();
+    if (!data || data.length === 0) {
+      destino.innerHTML = '<div class="message">Ainda não há conteúdo publicado nesta seção.</div>';
+      return data || [];
+    }
+    data.forEach((item,i) => destino.appendChild(
+      criarCard(item,tipo,i)
+    ));
+    return data;
+  } catch (erro) {
+    console.error("Erro ao carregar "+tabela,erro);
+    destino.innerHTML = '<div class="message">Não foi possível carregar esta seção. Verifique as permissões de leitura no Supabase.</div>';
+    return [];
+  }
+}
+
+async function carregarGeneros() {
+  const destino = document.getElementById("generosList");
+  try {
+    const {data,error} = await db.from("generos").select("*").limit(30);
+    if (error) throw error;
+    destino.replaceChildren();
+    if (!data || !data.length) {
+      destino.innerHTML = '<div class="message">Nenhum gênero cadastrado ainda.</div>';
+      return;
+    }
+    data.forEach((item,i) => {
+      const nome = texto(item,["nome","titulo","name"],"Gênero musical");
+      const bloco = document.createElement("div");
+      bloco.className = "genre";
+      bloco.textContent = nome;
+      destino.appendChild(bloco);
+    });
+  } catch (erro) {
+    console.error("Erro ao carregar gêneros",erro);
+    destino.innerHTML = '<div class="message">Não foi possível carregar os gêneros. Confira as permissões do Supabase.</div>';
+  }
+}
+
+async function iniciarCatalogo() {
+  document.getElementById("connectionStatus").textContent = "Carregando catálogo...";
+  const resultados = await Promise.all([
+    carregarTabela("destaques","destaquesList","Destaque"),
+    carregarTabela("artistas","artistasList","Artista"),
+    carregarTabela("albuns","albunsList","Álbum"),
+    carregarGeneros()
+  ]);
+  document.getElementById("connectionStatus").textContent = "Catálogo conectado";
+  console.log("Consultas do catálogo concluídas.",resultados);
+}
+
+document.getElementById("searchInput").addEventListener("input",function(){
+  const termo = this.value.toLocaleLowerCase("pt-BR");
+  document.querySelectorAll(".card,.genre").forEach(item=>{
+    item.style.display = item.textContent.toLocaleLowerCase("pt-BR").includes(termo) ? "" : "none";
   });
 });
-const playButton = document.getElementById('playButton');
-playButton.addEventListener('click', () => {
-  alert('O catálogo de áudio será conectado ao player na próxima etapa.');
+
+document.getElementById("playButton").addEventListener("click",()=>{
+  alert("O player será ligado às músicas e aos arquivos de áudio na próxima etapa.");
 });
+
+iniciarCatalogo();
 </script>
 </body>
 </html>
