@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10162F">
+  <title>Vem Comigo PLAY</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #10162F;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 100px;
+    }
+    header {
+      padding: 22px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #29334e;
+    }
+    .logo { font-size: 23px; font-weight: bold; }
+    .logo span { color: #20C7D9; }
+    nav { display: flex; gap: 22px; }
+    nav a { color: #A7B5C8; text-decoration: none; font-size: 14px; }
+    nav a:hover { color: #20C7D9; }
+    main { max-width: 1200px; margin: auto; padding: 35px 5%; }
+    .hero {
+      background: linear-gradient(120deg, #193b59, #164b61, #10162F);
+      border-radius: 22px;
+      padding: 55px 35px;
+      margin-bottom: 38px;
+    }
+    .hero small { color: #20C7D9; letter-spacing: 2px; }
+    h1 { font-size: clamp(30px, 5vw, 52px); margin: 15px 0; }
+    .hero p { color: #c4d2e2; line-height: 1.6; max-width: 520px; }
+    .section-title { margin: 32px 0 18px; font-size: 23px; }
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 14px;
+    }
+    .category {
+      background: #1a2542;
+      padding: 24px 16px;
+      border-radius: 15px;
+      border: 1px solid #293652;
+      font-weight: bold;
+    }
+    .category span { display: block; font-size: 27px; margin-bottom: 12px; }
+    .empty {
+      background: #18213a;
+      border-radius: 16px;
+      padding: 25px;
+      color: #A7B5C8;
+      line-height: 1.6;
+    }
+    .player {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: #18213a;
+      border-top: 1px solid #34415c;
+      padding: 15px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+    .track strong { display: block; font-size: 14px; }
+    .track small { color: #A7B5C8; }
+    .play {
+      background: #20C7D9;
+      color: #10162F;
+      border: 0;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    footer { text-align: center; color: #8291a9; padding: 35px 10px; font-size: 13px; }
+    @media(max-width: 600px) {
+      header { align-items: flex-start; flex-direction: column; gap: 18px; }
+      nav { flex-wrap: wrap; gap: 15px; }
+      .hero { padding: 35px 22px; }
+      .player { padding: 12px 5%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Vem Comigo <span>PLAY</span></div>
+    <nav>
+      <a href="#inicio">Início</a>
+      <a href="#explorar">Explorar</a>
+      <a href="#biblioteca">Biblioteca</a>
+      <a href="#playia">PLAY IA</a>
+    </nav>
+  </header>
+
+  <main id="inicio">
+    <section class="hero">
+      <small>SUA MÚSICA, SUA FÉ</small>
+      <h1>Sua fé tem uma<br>trilha sonora.</h1>
+      <p>Descubra louvores, artistas e novos sons gospel. Uma nova experiência musical está chegando.</p>
+    </section>
+
+    <section id="explorar">
+      <h2 class="section-title">Explore os estilos</h2>
+      <div class="categories">
+        <div class="category"><span>🎹</span>Adoração</div>
+        <div class="category"><span>🎤</span>Urban Gospel</div>
+        <div class="category"><span>🎸</span>Sertanejo Gospel</div>
+        <div class="category"><span>🌎</span>Bachata Gospel</div>
+        <div class="category"><span>🎧</span>Pop Gospel</div>
+        <div class="category"><span>🔥</span>Reggaeton Gospel</div>
+      </div>
+    </section>
+
+    <section id="biblioteca">
+      <h2 class="section-title">Lançamentos e músicas</h2>
+      <div class="empty">
+        Nosso catálogo está sendo preparado. Em breve você poderá descobrir e ouvir músicas e artistas da Vem Comigo Records.
+      </div>
+    </section>
+
+    <section id="playia">
+      <h2 class="section-title">PLAY IA — Estúdio exclusivo</h2>
+      <div class="empty">
+        Seu espaço privado de criação musical. Aqui você poderá organizar letras, criar projetos, preparar capas e gerenciar seus lançamentos.
+        <br><br><strong>Estúdio em preparação.</strong>
+      </div>
+    </section>
+  </main>
+
+  <footer>Vem Comigo PLAY · Uma plataforma Vem Comigo Records</footer>
+
+  <div class="player">
+    <div class="track">
+      <strong>Vem Comigo PLAY</strong>
+      <small>Escolha uma música para começar</small>
+    </div>
+    <button class="play" aria-label="Reproduzir">▶</button>
+  </div>
+</body>
+</html>
