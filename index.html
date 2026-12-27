@@ -86,6 +86,23 @@ main{margin:0;padding:18px 15px 35px}
 .player{left:0;bottom:62px;height:76px;padding:9px 12px}
 .controls{gap:10px}
 }
+
+/* PLAY IA - acesso privado e estúdio */
+.studio-panel{display:none;margin-top:18px;padding:24px;border:1px solid #29445c;border-radius:18px;background:#121a30}
+.studio-panel.visible{display:block}
+.studio-panel h3{font-size:19px;margin-bottom:10px}
+.studio-panel p,.studio-help{color:var(--muted);font-size:13px;line-height:1.6}
+.studio-form{display:grid;gap:12px;max-width:760px;margin-top:16px}
+.studio-form input,.studio-form textarea,.studio-form select{width:100%;background:#0b1020;border:1px solid #33445f;border-radius:10px;padding:13px;color:white;outline:none}
+.studio-form textarea{min-height:130px;resize:vertical}
+.studio-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.studio-result{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1020;border:1px solid #293750;border-radius:12px;padding:18px;margin-top:18px;color:#eaf3ff;line-height:1.7;min-height:70px}
+.studio-error{color:#ff9b9b;font-size:13px;line-height:1.5}
+.studio-success{color:#83e4c0;font-size:13px}
+.studio-user{font-size:12px;color:#9baac0;margin-top:8px}
+.studio-panel .primary{margin:0}
+@media(max-width:700px){.studio-panel{padding:17px}.studio-actions .primary,.studio-actions .secondary{margin:0}}
+
 </style>
 </head>
 <body>
@@ -157,12 +174,54 @@ main{margin:0;padding:18px 15px 35px}
   <section class="section" id="playia">
     <div class="studio">
       <div>
-        <div class="eyebrow">ESTÚDIO DE CRIAÇÃO</div>
+        <div class="eyebrow">ESTÚDIO PRIVADO DE CRIAÇÃO</div>
         <h2>PLAY IA</h2>
-        <p>Seu estúdio privado para criar músicas, organizar letras, preparar capas e gerenciar os lançamentos da Vem Comigo Records.</p>
-        <button class="primary" onclick="alert('O acesso privado ao PLAY IA será configurado em uma próxima etapa.')">Conhecer o estúdio</button>
+        <p>Seu estúdio inteligente da Vem Comigo Records. Entre com a conta de administrador para criar letras, refrões, conceitos e projetos musicais com Gemini.</p>
+        <button class="primary" id="openStudioButton" type="button">Abrir PLAY IA</button>
+        <div class="studio-user" id="studioAccessStatus">Acesso reservado ao administrador.</div>
       </div>
       <div class="studio-icon">✦</div>
+    </div>
+
+    <div class="studio-panel" id="studioLoginPanel">
+      <h3>Entrar no PLAY IA</h3>
+      <p>Use o e-mail e a senha do usuário administrador cadastrado no Supabase Authentication.</p>
+      <form class="studio-form" id="studioLoginForm">
+        <input id="studioEmail" type="email" autocomplete="username" placeholder="E-mail do administrador" required>
+        <input id="studioPassword" type="password" autocomplete="current-password" placeholder="Senha" required>
+        <div class="studio-actions">
+          <button class="primary" id="studioLoginButton" type="submit">Entrar no estúdio</button>
+        </div>
+        <div id="studioLoginMessage" class="studio-error" role="status"></div>
+      </form>
+    </div>
+
+    <div class="studio-panel" id="studioWorkspace">
+      <div class="studio-actions" style="justify-content:space-between">
+        <div>
+          <h3>PLAY IA · Compositor Gemini</h3>
+          <div class="studio-user" id="studioLoggedUser"></div>
+        </div>
+        <button class="secondary" id="studioLogoutButton" type="button">Sair</button>
+      </div>
+      <p style="margin-top:14px">Descreva a música que deseja criar. O Gemini vai preparar o conceito, a letra e uma orientação de produção. Nesta etapa, o resultado é texto; a geração do áudio será conectada separadamente.</p>
+      <form class="studio-form" id="studioComposerForm">
+        <select id="studioCreationType">
+          <option value="musica">Música completa (letra e conceito)</option>
+          <option value="letra">Letra de música</option>
+          <option value="refrão">Refrão marcante</option>
+          <option value="ideia">Ideia e conceito musical</option>
+          <option value="prompt de produção">Prompt para produção musical por IA</option>
+          <option value="tradução e adaptação">Versão em outro idioma</option>
+        </select>
+        <textarea id="studioPrompt" maxlength="5000" placeholder="Ex.: Crie um louvor pop gospel sobre confiar em Deus nos momentos difíceis, com refrão forte e linguagem atual..." required></textarea>
+        <div class="studio-actions">
+          <button class="primary" id="studioGenerateButton" type="submit">✦ Criar com Gemini</button>
+          <button class="secondary" id="studioClearButton" type="button">Limpar resultado</button>
+        </div>
+        <div id="studioComposerMessage" class="studio-error" role="status"></div>
+      </form>
+      <div class="studio-result" id="studioResult">Seu projeto musical aparecerá aqui.</div>
     </div>
   </section>
   <footer>Vem Comigo PLAY · Uma plataforma Vem Comigo Records</footer>
@@ -292,6 +351,176 @@ document.getElementById("playButton").addEventListener("click",()=>{
   alert("O player será ligado às músicas e aos arquivos de áudio na próxima etapa.");
 });
 
+/* PLAY IA: login Supabase e chamada autenticada da Edge Function */
+const ADMIN_UID = "f3754c60-d440-4713-97d2-7291143d2a79";
+const openStudioButton = document.getElementById("openStudioButton");
+const loginPanel = document.getElementById("studioLoginPanel");
+const workspacePanel = document.getElementById("studioWorkspace");
+const loginForm = document.getElementById("studioLoginForm");
+const loginMessage = document.getElementById("studioLoginMessage");
+const composerForm = document.getElementById("studioComposerForm");
+const composerMessage = document.getElementById("studioComposerMessage");
+const generateButton = document.getElementById("studioGenerateButton");
+const studioResult = document.getElementById("studioResult");
+const accessStatus = document.getElementById("studioAccessStatus");
+
+function mostrarLogin() {
+  loginPanel.classList.add("visible");
+  workspacePanel.classList.remove("visible");
+  loginMessage.textContent = "";
+  loginPanel.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function mostrarEstudio(user) {
+  loginPanel.classList.remove("visible");
+  workspacePanel.classList.add("visible");
+  document.getElementById("studioLoggedUser").textContent =
+    "Conectado como " + (user.email || "administrador");
+  accessStatus.textContent = "Administrador autenticado.";
+}
+
+function esconderEstudio() {
+  workspacePanel.classList.remove("visible");
+  loginPanel.classList.remove("visible");
+  accessStatus.textContent = "Acesso reservado ao administrador.";
+}
+
+async function verificarSessaoStudio() {
+  const {data, error} = await db.auth.getSession();
+  if (error) {
+    console.error("Erro ao verificar sessão:", error);
+    return;
+  }
+  const user = data.session?.user;
+  if (user && user.id === ADMIN_UID) {
+    mostrarEstudio(user);
+  } else {
+    esconderEstudio();
+    if (user) {
+      await db.auth.signOut();
+      accessStatus.textContent = "Esta conta não tem acesso ao PLAY IA.";
+    }
+  }
+}
+
+openStudioButton.addEventListener("click", async () => {
+  const {data} = await db.auth.getSession();
+  const user = data.session?.user;
+  if (user && user.id === ADMIN_UID) {
+    mostrarEstudio(user);
+  } else {
+    mostrarLogin();
+  }
+});
+
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  loginMessage.textContent = "Verificando acesso...";
+  const email = document.getElementById("studioEmail").value.trim();
+  const password = document.getElementById("studioPassword").value;
+  const {data, error} = await db.auth.signInWithPassword({email, password});
+
+  if (error) {
+    loginMessage.textContent = "Não foi possível entrar: " + error.message;
+    return;
+  }
+
+  if (!data.user || data.user.id !== ADMIN_UID) {
+    await db.auth.signOut();
+    loginMessage.textContent = "Esta conta não está autorizada a acessar o PLAY IA.";
+    return;
+  }
+
+  loginMessage.textContent = "";
+  mostrarEstudio(data.user);
+  document.getElementById("studioPassword").value = "";
+});
+
+db.auth.onAuthStateChange((_event, session) => {
+  const user = session?.user;
+  if (user && user.id === ADMIN_UID) {
+    mostrarEstudio(user);
+  } else {
+    esconderEstudio();
+  }
+});
+
+document.getElementById("studioLogoutButton").addEventListener("click", async () => {
+  const {error} = await db.auth.signOut();
+  if (error) {
+    composerMessage.textContent = "Não foi possível sair: " + error.message;
+    return;
+  }
+  studioResult.textContent = "Seu projeto musical aparecerá aqui.";
+  composerMessage.textContent = "";
+  esconderEstudio();
+  mostrarLogin();
+});
+
+document.getElementById("studioClearButton").addEventListener("click", () => {
+  studioResult.textContent = "Seu projeto musical aparecerá aqui.";
+  composerMessage.textContent = "";
+});
+
+composerForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  composerMessage.textContent = "";
+  composerMessage.className = "studio-error";
+  const pedido = document.getElementById("studioPrompt").value.trim();
+  const tipo = document.getElementById("studioCreationType").value;
+
+  if (!pedido) {
+    composerMessage.textContent = "Escreva o que deseja criar.";
+    return;
+  }
+
+  generateButton.disabled = true;
+  generateButton.textContent = "Criando...";
+  studioResult.textContent = "O Gemini está trabalhando no seu projeto musical...";
+
+  try {
+    const {data: sessionData, error: sessionError} = await db.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData.session || sessionData.session.user.id !== ADMIN_UID) {
+      throw new Error("Sua sessão de administrador não está ativa. Entre novamente.");
+    }
+
+    // supabase-js inclui automaticamente o token da sessão no cabeçalho Authorization.
+    const {data, error} = await db.functions.invoke("play-ia-gemini", {
+      body: {pedido, tipo}
+    });
+
+    if (error) {
+      let detalhe = error.message || "Falha ao chamar a função.";
+      if (error.context && typeof error.context.json === "function") {
+        try {
+          const body = await error.context.json();
+          detalhe = body.error || body.message || detalhe;
+          if (body.detalhe) detalhe += " " + body.detalhe;
+        } catch (_) {}
+      }
+      throw new Error(detalhe);
+    }
+
+    if (!data || !data.sucesso || !data.resultado) {
+      throw new Error(data?.error || "O Gemini não retornou um resultado.");
+    }
+
+    studioResult.textContent = data.resultado;
+    composerMessage.textContent = "Conteúdo gerado com sucesso pelo " + (data.modelo || "Gemini") + ".";
+    composerMessage.className = "studio-success";
+  } catch (error) {
+    console.error("Erro no PLAY IA:", error);
+    studioResult.textContent = "Não foi possível gerar o conteúdo. Confira a mensagem acima.";
+    composerMessage.className = "studio-error";
+    composerMessage.textContent = error.message || "Erro ao conectar ao PLAY IA.";
+  } finally {
+    generateButton.disabled = false;
+    generateButton.textContent = "✦ Criar com Gemini";
+  }
+});
+
+verificarSessaoStudio();
 iniciarCatalogo();
 </script>
 </body>
